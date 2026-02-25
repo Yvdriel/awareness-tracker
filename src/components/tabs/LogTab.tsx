@@ -111,7 +111,7 @@ export default function LogTab() {
         </div>
 
         {/* Duration stepper */}
-        <div>
+        <div className="w-fit text-center m-auto">
           <label className="block text-sm font-semibold text-text-light mb-1">
             Duration (minutes)
           </label>
