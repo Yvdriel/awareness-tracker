@@ -1,0 +1,35 @@
+"use client";
+
+import { useState } from "react";
+import TabBar, { TabId } from "@/components/TabBar";
+import LogTab from "@/components/tabs/LogTab";
+import DailyTab from "@/components/tabs/DailyTab";
+import WeeklyTab from "@/components/tabs/WeeklyTab";
+import TrendsTab from "@/components/tabs/TrendsTab";
+
+const tabComponents: Record<TabId, React.ComponentType> = {
+  log: LogTab,
+  daily: DailyTab,
+  weekly: WeeklyTab,
+  trends: TrendsTab,
+};
+
+export default function Home() {
+  const [activeTab, setActiveTab] = useState<TabId>("log");
+
+  const ActiveComponent = tabComponents[activeTab];
+
+  return (
+    <div className="min-h-dvh pb-20">
+      <header className="sticky top-0 z-40 bg-cream/80 backdrop-blur-md border-b border-rose-light px-4 py-3">
+        <h1 className="text-lg font-extrabold text-lavender-dark text-center tracking-tight">
+          Awareness Tracker
+        </h1>
+      </header>
+      <main className="max-w-lg mx-auto">
+        <ActiveComponent />
+      </main>
+      <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
+    </div>
+  );
+}
