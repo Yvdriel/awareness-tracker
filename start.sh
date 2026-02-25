@@ -16,5 +16,7 @@ db.close();
 console.log('Database ready');
 "
 
-# Start the Next.js server
+# Start the Next.js server, bind to all interfaces
+export HOSTNAME="0.0.0.0"
+export PORT="${PORT:-3000}"
 exec node server.js
