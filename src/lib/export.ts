@@ -25,6 +25,14 @@ export function isoMonday(date: Date): Date {
   return d;
 }
 
+function isoMondayUTC(date: Date): Date {
+  const d = new Date(date);
+  const day = d.getUTCDay();
+  d.setUTCDate(d.getUTCDate() - (day === 0 ? 6 : day - 1));
+  d.setUTCHours(0, 0, 0, 0);
+  return d;
+}
+
 function addDays(date: Date, days: number): Date {
   const d = new Date(date);
   d.setDate(d.getDate() + days);
@@ -69,18 +77,19 @@ export function fillTrendGaps(
   stats: StatEntry[],
   rangeMonths: number,
 ): StatEntry[] {
-  const end = isoMonday(new Date());
-  const start = isoMonday(
-    (() => {
-      const d = new Date();
-      d.setMonth(d.getMonth() - rangeMonths);
-      return d;
-    })(),
-  );
+  const end = isoMondayUTC(new Date());
+  const startSeed = new Date();
+  startSeed.setUTCMonth(startSeed.getUTCMonth() - rangeMonths);
+  const start = isoMondayUTC(startSeed);
+
   const byDate = new Map(stats.map((s) => [s.date, s]));
   const result: StatEntry[] = [];
-  for (let d = new Date(start); d <= end; d = addDays(d, 7)) {
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  for (
+    let d = new Date(start);
+    d <= end;
+    d.setUTCDate(d.getUTCDate() + 7)
+  ) {
+    const key = d.toISOString().split("T")[0];
     result.push(
       byDate.get(key) ?? {
         date: key,

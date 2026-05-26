@@ -1,12 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import TabBar, { TabId } from "@/components/TabBar";
 import LogTab from "@/components/tabs/LogTab";
 import DailyTab from "@/components/tabs/DailyTab";
 import WeeklyTab from "@/components/tabs/WeeklyTab";
 import TrendsTab from "@/components/tabs/TrendsTab";
-import ExportDialog from "@/components/export/ExportDialog";
+
+const ExportDialog = dynamic(
+  () => import("@/components/export/ExportDialog"),
+  { ssr: false },
+);
 
 const tabComponents: Record<TabId, React.ComponentType> = {
   log: LogTab,
@@ -41,7 +46,9 @@ export default function Home() {
         <ActiveComponent />
       </main>
       <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
-      <ExportDialog open={exportOpen} onClose={() => setExportOpen(false)} />
+      {exportOpen && (
+        <ExportDialog open onClose={() => setExportOpen(false)} />
+      )}
     </div>
   );
 }

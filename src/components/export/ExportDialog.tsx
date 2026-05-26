@@ -100,7 +100,8 @@ export default function ExportDialog({ open, onClose }: ExportDialogProps) {
       const node = sheetRef.current;
       if (!node) throw new Error("Export sheet not mounted");
 
-      const stamp = new Date().toISOString().split("T")[0];
+      const now = new Date();
+      const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       if (format === "png") {
         const dataUrl = await nodeToPng(node);
         downloadDataUrl(dataUrl, `awareness-tracker-${stamp}.png`);
@@ -108,10 +109,10 @@ export default function ExportDialog({ open, onClose }: ExportDialogProps) {
         await nodeToPdf(node, `awareness-tracker-${stamp}.pdf`);
       }
 
+      setBusy(false);
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Export failed");
-    } finally {
       setBusy(false);
     }
   };
@@ -123,11 +124,17 @@ export default function ExportDialog({ open, onClose }: ExportDialogProps) {
         onClick={busy ? undefined : onClose}
       >
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="export-dialog-title"
           className="bg-white rounded-2xl w-full max-w-md shadow-xl border border-lavender-light/50 max-h-[90vh] overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="p-5 border-b border-rose-light/50">
-            <h2 className="text-lg font-extrabold text-lavender-dark">
+            <h2
+              id="export-dialog-title"
+              className="text-lg font-extrabold text-lavender-dark"
+            >
               Export usage report
             </h2>
             <p className="text-xs text-text-muted mt-1">
@@ -281,6 +288,8 @@ function Toggle({
   return (
     <button
       type="button"
+      role="switch"
+      aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-semibold transition-colors ${
         checked
